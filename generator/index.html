@@ -237,7 +237,21 @@ const src = await (await fetch(SOURCE)).text();
 params = parseCustomizer(src);
 defaults();
 const q = new URLSearchParams(location.search);   // e.g. ?part=led_mount&side=left
-for (const p of params) if (q.has(p.name)) values[p.name] = p.type === 'number' ? +q.get(p.name) : p.type === 'bool' ? q.get(p.name) === 'true' : q.get(p.name);
+// A value from the link is only taken if the form could have produced it: a typo (?part=led_mounts)
+// or a word where a number goes left the select blank or sent NaN to OpenSCAD, and the build failed.
+function fromQuery(p, raw) {
+  if (p.type === 'bool') return raw === 'true' ? true : raw === 'false' ? false : undefined;
+  const v = p.type === 'number' ? Number(raw) : raw;
+  if (p.type === 'number' && (raw.trim() === '' || !Number.isFinite(v))) return undefined;
+  if (p.options) return p.options.some((o) => String(o.v) === String(v)) ? v : undefined;
+  if (p.type === 'number' && p.min !== undefined) return Math.min(Math.max(v, p.min), p.max);
+  return v;
+}
+for (const p of params) {
+  if (!q.has(p.name)) continue;
+  const v = fromQuery(p, q.get(p.name));
+  if (v !== undefined) values[p.name] = v;
+}
 renderForm();
 $('#go').disabled = false;
 build();
