@@ -1,8 +1,6 @@
 # Igneus V2 for the Anet ET4 — 4010 blowers and LED light
 
-**[Website with the interactive 3D visualizer](https://abarriuso.github.io/igneus-v2-et4-4010-led/)** ·
-**[Part generator](https://abarriuso.github.io/igneus-v2-et4-4010-led/generator/)**: enter your measurements and download the STL
-(or open `cad-studio/parts/customizer.scad` in OpenSCAD's Customizer)
+**[→ 3D visualizer](https://abarriuso.github.io/igneus-v2-et4-4010-led/visualizer/)** · **[Part generator](https://abarriuso.github.io/igneus-v2-et4-4010-led/generator/)** · [Downloads (STL)](#downloads) · [Printing](#printing) · [Hardware](#hardware) · [Website](https://abarriuso.github.io/igneus-v2-et4-4010-led/) · [Original by Locos3D](https://www.thingiverse.com/thing:4178590)
 
 <img src="screenshots/real_build.jpg" width="560" alt="The remix printed and running on an Anet ET4, with the LEDs lighting the nozzle">
 
@@ -10,6 +8,13 @@
 
 **Remix of [IGNEUS V2 - E3D V6/VOLCANO - ANET ET4 / ET4 PRO / ET4X / ET5](https://www.thingiverse.com/thing:4178590) by Locos3D**,
 licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), like the original.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="screenshots/web_visualizer.jpg" alt="The 3D visualizer with the toolhead assembled and the list of assembly steps"><br><b><a href="https://abarriuso.github.io/igneus-v2-et4-4010-led/visualizer/">3D visualizer</a></b>: the assembly, part by part, with fans and LEDs you can switch on</td>
+    <td width="50%" valign="top"><img src="screenshots/web_generator.jpg" alt="The part generator with its measurements on the left and the 4010 adapter in 3D"><br><b><a href="https://abarriuso.github.io/igneus-v2-et4-4010-led/generator/">Part generator</a></b>: enter your measurements and download the STL, or open <code>cad-studio/parts/customizer.scad</code> in OpenSCAD's Customizer</td>
+  </tr>
+</table>
 
 ## What this remix adds
 
