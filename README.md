@@ -1,4 +1,4 @@
-# Igneus V2 for the Anet ET4 — 4010 blowers and LED light
+# Igneus V2 for the Anet ET4, with 4010 blowers and LED light
 
 **[→ 3D visualizer](https://abarriuso.github.io/igneus-v2-et4-4010-led/visualizer/)** · **[Part generator](https://abarriuso.github.io/igneus-v2-et4-4010-led/generator/)** · [Downloads (STL)](#downloads) · [Printing](#printing) · [Hardware](#hardware) · [Website](https://abarriuso.github.io/igneus-v2-et4-4010-led/) · [Original by Locos3D](https://www.thingiverse.com/thing:4178590)
 
@@ -26,7 +26,7 @@ licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licen
 - **LED mount** that fits on the inside of each original duct, held with a zip tie, and aims two LEDs of a
   24 V LED strip with one lensed LED per segment, like the light strips sold for the Bambu Lab A1, at the nozzle.
 - **One-piece duct**, in both versions, if you prefer to reprint the ducts: duct, fan cradle, mounting arm and
-  LED channel drawn as a single part with rounded, flowing lines, not the adapter stuck onto the original duct.
+  LED channel are a single part, with rounded edges.
   It keeps the original's rails, height slot and air channel, so it mounts and aims the air the same way.
 - **25 → 30 mm fan adapter** so the 2510 hotend fan of an Anycubic Kobra X fits Locos3D's 30 mm fan clamp.
 
