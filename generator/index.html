@@ -4,44 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Igneus V2 ET4 — part generator</title>
+<link rel="stylesheet" href="../site.css">
 <style>
-  :root { --bg: #111214; --panel: #1b1d21; --panel2: #23262b; --line: #2c2f35; --text: #e8e9eb; --muted: #9aa0a8; --accent: #f2a43a; --err: #ef6b6b; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-    font: 14.5px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { height: 100%; }
   body { display: flex; flex-direction: column; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 16px;
-    border-bottom: 1px solid var(--line); background: var(--panel); }
-  h1 { font-size: 17px; margin: 0; font-weight: 600; }
-  h1 span { color: var(--muted); font-weight: 400; }
-  nav { display: flex; gap: 16px; margin-left: auto; }
-  main { flex: 1; display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: 0; }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; grid-template-rows: auto 60vh; } }
-  form { overflow-y: auto; padding: 14px 16px 24px; border-right: 1px solid var(--line); background: var(--panel); }
-  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
-  legend { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-  .field { display: grid; gap: 3px; margin-bottom: 10px; }
-  .field label { font-size: 13.5px; }
-  .field .row { display: grid; grid-template-columns: 1fr 84px; gap: 8px; align-items: center; }
-  .field.check { grid-template-columns: auto 1fr; align-items: center; gap: 8px; }
-  input[type=range] { width: 100%; accent-color: var(--accent); }
-  input[type=number], select { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 7px; padding: 6px 8px; font: inherit; }
-  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
-  .actions { position: sticky; bottom: -24px; background: var(--panel); padding: 12px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
-  button { border-radius: 8px; padding: 9px 16px; font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel2); color: var(--text); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #1a1205; font-weight: 600; }
-  button:disabled { opacity: .55; cursor: default; }
-  .status { font-size: 13px; color: var(--muted); margin-top: 10px; min-height: 1.4em; }
-  .status.err { color: var(--err); }
-  .stage { position: relative; min-height: 0; background: #d5d8dc; }
-  .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-  .hud { position: absolute; left: 12px; top: 10px; font-size: 12.5px; background: rgba(17,18,20,.8); padding: 4px 9px; border-radius: 6px; }
-  .hud:empty { display: none; }
-  .note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+  main { flex: 1; display: grid; grid-template-columns: clamp(380px, 32vw, 460px) minmax(0, 1fr); min-height: 0; }
+  form { display: flex; flex-direction: column; min-height: 0; }
+  .scroll { flex: 1; overflow-y: auto; padding: 20px 20px 24px max(16px, 4vw); }
+  h1 { font-size: 28px; margin-bottom: 16px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+  legend { font: 600 19px/1.2 var(--f-display); padding: 0; margin-bottom: 10px; }
+  .field { display: grid; gap: 4px; margin-bottom: 12px; }
+  .field label { font-size: 14.5px; }
+  .field .row { display: grid; grid-template-columns: 1fr 88px; gap: 12px; align-items: center; }
+  .field.check { grid-template-columns: auto 1fr; align-items: center; gap: 10px; min-height: 44px; }
+  input, select { accent-color: var(--red); }
+  input[type=range] { width: 100%; height: 40px; margin: 0; }
+  input[type=number], select { width: 100%; min-height: 44px; background: var(--field); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 3px; padding: 6px 10px; font: 16px var(--f-body); }
+  input[type=number] { font-family: var(--f-data); }
+  input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
+  .bar { padding: 12px 20px 12px max(16px, 4vw); border-top: 1px solid var(--line); background: var(--paper); }
+  .actions { display: flex; gap: 8px; }
+  .actions button { padding-inline: 12px; flex: 1 1 auto; }
+  .status { font-size: 14px; color: var(--muted); margin-top: 8px; min-height: 1.5em; }
+  .status.err { color: var(--red); }
+  .stage { position: relative; min-height: 0; background: var(--pei); }
+  .stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  .hud { position: absolute; z-index: 1; left: 16px; top: 14px; font: 500 14px var(--f-data); color: var(--on-pei); }
+  .wait { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--on-pei); pointer-events: none; }
+  .note { font-size: 14px; color: var(--muted); }
+  /* Small screens: the page scrolls, with the part pinned above and the buttons below */
+  @media (max-width: 860px) {
+    html, body { height: auto; }
+    main { display: flex; flex-direction: column; }
+    .stage { order: -1; position: sticky; top: 0; z-index: 2; height: 38vh; height: 38svh; }
+    .scroll { overflow: visible; padding: 20px 16px 24px; }
+    .bar { position: sticky; bottom: 0; z-index: 2; padding: 10px 16px; }
+  }
+  @media (max-width: 860px) and (max-height: 520px) { .stage, .bar { position: relative; } .stage { height: 70vh; } }
+  @media (max-width: 350px) { .actions button { padding-inline: 8px; font-size: 14.5px; } }
 </style>
+<script>
+  // three.js comes from a CDN: if it does not load, the module below never runs, so say so from here
+  addEventListener('error', (e) => { if (e.target?.tagName === 'SCRIPT') window.failed?.(); }, true);
+  window.failed = () => {
+    document.getElementById('fields').textContent = '';
+    document.getElementById('wait').textContent = 'The generator could not load.';
+    document.getElementById('reset').disabled = true;
+    const s = document.getElementById('status'); s.classList.add('err'); s.textContent = 'Check your connection and reload the page.';
+  };
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -50,25 +63,30 @@
 </script>
 </head>
 <body>
-<header>
-  <h1>Igneus V2 for the Anet ET4 <span>· part generator</span></h1>
-  <nav><a href="../">Home</a><a href="../visualizer/">3D visualizer</a><a href="https://github.com/abarriuso/igneus-v2-et4-4010-led">GitHub</a></nav>
+<header class="top">
+  <a class="brand" href="../">Igneus V2 for the Anet ET4</a>
+  <nav><a href="../visualizer/">Visualizer</a><a href="./" aria-current="page">Generator</a><a href="../#downloads">Downloads</a><a href="https://github.com/abarriuso/igneus-v2-et4-4010-led">GitHub</a></nav>
 </header>
 <main>
   <form id="form" autocomplete="off">
-    <div id="fields">Loading parameters…</div>
-    <div class="actions">
-      <button type="submit" class="primary" id="go" disabled>Generate</button>
-      <button type="button" id="dl" disabled>Download STL</button>
-      <button type="button" id="reset">Defaults</button>
+    <div class="scroll">
+      <h1>Part generator</h1>
+      <div id="fields">Loading parameters…</div>
+      <p class="note">Enter your measurements and generate the part: OpenSCAD runs in your browser, so the first build
+        downloads it (about 11 MB) and most parts take a few seconds (the one-piece ducts, a minute or more). Remix of
+        <a href="https://www.thingiverse.com/thing:4178590">IGNEUS V2 by Locos3D</a>,
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
     </div>
-    <div class="status" id="status"></div>
-    <p class="note">Enter your measurements and generate the part: OpenSCAD runs in your browser, so the first build
-      downloads it (about 11 MB) and each build takes a few seconds. Remix of
-      <a href="https://www.thingiverse.com/thing:4178590">IGNEUS V2 by Locos3D</a>,
-      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+    <div class="bar">
+      <div class="actions">
+        <button type="submit" class="primary" id="go" disabled>Generate</button>
+        <button type="button" id="dl" disabled>Download STL</button>
+        <button type="button" id="reset">Defaults</button>
+      </div>
+      <div class="status" id="status" role="status"></div>
+    </div>
   </form>
-  <div class="stage" id="stage"><div class="hud" id="hud"></div></div>
+  <div class="stage" id="stage"><div class="hud" id="hud"></div><div class="wait" id="wait">Building the part…</div></div>
 </main>
 
 <script type="module">
@@ -104,7 +122,7 @@ function parseCustomizer(src) {
     const a = line.match(/^(\w+)\s*=\s*(.+?);\s*(?:\/\/\s*\[(.*)\])?\s*$/);
     if (!a) { desc = ''; continue; }
     const [, name, value, spec] = a;
-    const p = { name, group: group.split('—')[0].trim(), label: desc || name, def: value };
+    const p = { name, group: group.split('—')[0].trim(), label: (desc || name).replace('; ignored for the fan adapter', ''), def: value };
     if (value === 'true' || value === 'false') { p.type = 'bool'; p.def = value === 'true'; }
     else if (/^".*"$/.test(value)) { p.type = 'string'; p.def = value.slice(1, -1); }
     else if (!isNaN(+value)) { p.type = 'number'; p.def = +value; }
@@ -114,7 +132,7 @@ function parseCustomizer(src) {
       if (!spec.includes(',') && nums.length >= 2 && nums.every((n) => !isNaN(n))) {
         if (nums.length === 3) [p.min, p.step, p.max] = nums; else [p.min, p.max] = nums;
       } else {
-        p.options = spec.split(',').map((o) => { const [v, ...l] = o.trim().split(':'); return { v: v.trim(), l: (l.join(':') || v).trim() }; });
+        p.options = spec.split(',').map((o) => { const [v, ...l] = o.trim().split(':'); const t = (l.join(':') || v).trim(); return { v: v.trim(), l: t[0].toUpperCase() + t.slice(1) }; });
       }
     }
     params.push(p); desc = '';
@@ -143,7 +161,7 @@ function renderForm() {
         const el = f.querySelector('select'); el.value = values[p.name];
         el.addEventListener('change', () => { values[p.name] = p.type === 'number' ? +el.value : el.value; if (p.name === 'part') showGroups(); dirty(); });
       } else {
-        const rng = p.min !== undefined ? `<input type="range" min="${p.min}" max="${p.max}" step="${p.step ?? 'any'}">` : '<span></span>';
+        const rng = p.min !== undefined ? `<input type="range" aria-label="${p.label}" min="${p.min}" max="${p.max}" step="${p.step ?? 'any'}">` : '<span></span>';
         f.innerHTML = `<label for="${id}">${p.label}</label><div class="row">${rng}<input type="number" id="${id}" step="${p.step ?? 'any'}"></div>`;
         const num = f.querySelector('input[type=number]'), r = f.querySelector('input[type=range]');
         num.value = values[p.name]; if (r) r.value = values[p.name];
@@ -171,13 +189,22 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.prepend(renderer.domElement);
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0xd5d8dc);
+const scene = new THREE.Scene(); 
+// the stage is the gold print sheet of the rest of the site (--pei and --pei-line in site.css)
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000); camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.2));
 const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-0.6, 0.8, 1); key.target.position.set(0, 0, -1);
 camera.add(key, key.target); scene.add(camera);
-const grid = new THREE.GridHelper(200, 20, 0x8e949b, 0xb4b9bf); grid.rotation.x = Math.PI / 2; scene.add(grid);
+let grid;
+function theme() {
+  scene.background = new THREE.Color(css('--pei'));
+  if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+  grid = new THREE.GridHelper(200, 20, css('--on-pei-2'), css('--pei-line')); grid.rotation.x = Math.PI / 2; scene.add(grid);
+}
+theme(); dark.addEventListener('change', theme);
 let mesh;
 function show(buf) {
   const geom = new STLLoader().parse(buf);
@@ -188,8 +215,9 @@ function show(buf) {
   mesh = new THREE.Group();
   mesh.add(new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.55 })));
   mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), new THREE.LineBasicMaterial({ color: 0x8a9099, transparent: true, opacity: 0.7 })));
-  scene.add(mesh);
-  const r = size.length() / 2, d = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.1;
+  scene.add(mesh); $('#wait').textContent = '';
+  const r = size.length() / 2, half = THREE.MathUtils.degToRad(camera.fov / 2),
+    d = r / Math.sin(Math.min(half, Math.atan(Math.tan(half) * camera.aspect))) * 1.1;   // fits narrow stages too
   controls.target.set(0, 0, size.z / 2);
   camera.position.set(d * 0.55, -d * 0.7, size.z / 2 + d * 0.45); controls.update();
   $('#hud').textContent = `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)} mm`;
@@ -203,18 +231,25 @@ renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, came
 // ---------- build ----------
 const worker = new Worker('worker.js', { type: 'module' });
 let lastStl = null, lastName = '', job = 0;
+// the worker file or OpenSCAD itself (from a CDN) did not load
+let broken = false;
+worker.onerror = () => {
+  broken = true;
+  $('#go').disabled = true; $('#wait').textContent = mesh ? '' : 'The part could not be built.';
+  status('OpenSCAD could not load. Check your connection and reload the page.', true);
+};
 function status(msg, err = false) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', err); }
-function dirty() { $('#dl').disabled = true; status('Changed: generate again to update the part.'); }
+function dirty() { if (broken) return; $('#dl').disabled = true; status('Changed: generate again to update the part.'); }
 function build() {
   const id = ++job, t0 = performance.now();
   $('#go').disabled = true; $('#dl').disabled = true;
-  status(job === 1 ? 'Loading OpenSCAD and building… (the first time takes a bit longer)' : 'Building…');
+  status((job === 1 ? 'Loading OpenSCAD and building…' : 'Building…') + (/^duct/.test(values.part) ? ' The one-piece ducts can take a minute or more.' : ''));
   const defines = Object.fromEntries(params.map((p) => [p.name, scadValue(p, values[p.name])]));
   worker.postMessage({ id, defines });
   worker.onmessage = (e) => {
     if (e.data.id !== job) return;
     $('#go').disabled = false;
-    if (!e.data.ok) { status('Build failed: ' + e.data.error, true); console.log(e.data.log.join('\n')); return; }
+    if (!e.data.ok) { if (!mesh) $('#wait').textContent = 'The part could not be built.'; status('Build failed: ' + e.data.error, true); console.log(e.data.log.join('\n')); return; }
     const errors = e.data.log.filter((l) => /ERROR/.test(l));
     lastStl = e.data.stl;
     const sideTxt = values.part === 'fan_adapter_2510_30' ? '' : '_' + values.side;

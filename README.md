@@ -45,12 +45,12 @@ the few flat ceilings left are short bridges between two walls. Right and left p
 
 | | Part | Download | Printing |
 |---|---|---|---|
-| ![](screenshots/part_adapter_4010.png) | 4010 adapter, normal | [right](cad-studio/export/Adapter_4010_right.stl) · [left](cad-studio/export/Adapter_4010_left.stl) | Nozzle down, no supports |
-| ![](screenshots/part_adapter_4010_flat.png) | 4010 adapter, flat | [right](cad-studio/export/Adapter_4010_flat_right.stl) · [left](cad-studio/export/Adapter_4010_flat_left.stl) | Upside down, no supports |
-| ![](screenshots/part_led_mount.png) | LED mount for the original duct | [right](cad-studio/export/LED_mount_right.stl) · [left](cad-studio/export/LED_mount_left.stl) | No supports |
-| ![](screenshots/part_duct_4010_led.png) | One-piece duct with LED channel, normal | [right](cad-studio/export/Duct_4010_LED_right.stl) · [left](cad-studio/export/Duct_4010_LED_left.stl) | On its flat back face, no supports |
-| ![](screenshots/part_duct_4010_led_flat.png) | One-piece duct with LED channel, flat | [right](cad-studio/export/Duct_4010_LED_flat_right.stl) · [left](cad-studio/export/Duct_4010_LED_flat_left.stl) | On its flat back face, no supports (the low front wall of the cradle prints as a bridge) |
-| ![](screenshots/part_fan_adapter_2510_30.png) | 2510 fan to the 30 mm fan clamp | [download](cad-studio/export/Fan_adapter_2510_30mm.stl) | Fan side down, no supports |
+| ![4010 adapter, normal](screenshots/part_adapter_4010.png) | 4010 adapter, normal | [right](cad-studio/export/Adapter_4010_right.stl) · [left](cad-studio/export/Adapter_4010_left.stl) | Nozzle down, no supports |
+| ![4010 adapter, flat](screenshots/part_adapter_4010_flat.png) | 4010 adapter, flat | [right](cad-studio/export/Adapter_4010_flat_right.stl) · [left](cad-studio/export/Adapter_4010_flat_left.stl) | Upside down, no supports |
+| ![LED mount](screenshots/part_led_mount.png) | LED mount for the original duct | [right](cad-studio/export/LED_mount_right.stl) · [left](cad-studio/export/LED_mount_left.stl) | No supports |
+| ![One-piece duct, normal](screenshots/part_duct_4010_led.png) | One-piece duct with LED channel, normal | [right](cad-studio/export/Duct_4010_LED_right.stl) · [left](cad-studio/export/Duct_4010_LED_left.stl) | On its flat back face, no supports |
+| ![One-piece duct, flat](screenshots/part_duct_4010_led_flat.png) | One-piece duct with LED channel, flat | [right](cad-studio/export/Duct_4010_LED_flat_right.stl) · [left](cad-studio/export/Duct_4010_LED_flat_left.stl) | On its flat back face, no supports (the low front wall of the cradle prints as a bridge) |
+| ![2510 to 30 mm fan adapter](screenshots/part_fan_adapter_2510_30.png) | 2510 fan to the 30 mm fan clamp | [download](cad-studio/export/Fan_adapter_2510_30mm.stl) | Fan side down, no supports |
 
 ## Printing
 
