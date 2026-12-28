@@ -7,17 +7,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500&display=swap">
 <style>
+/* Same colours and type as ../../site.css (this page has to work on its own, so they are repeated here). */
 /* Workbench: large stage, wiring schematic under it, numbered assembly sheet on the right (stacked on phones). */
 :root {
-  --paper: #f2f3f4;
-  --ink: #17191c;
-  --muted: #5a616a;
-  --line: #d6dadf;
-  --wire: #8b939c;
-  --stage: #e4e7ea;
-  --chip: rgba(255, 255, 255, .82);
-  --accent: #e0901f;
-  --accent-ink: #8a4c00;
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #17181a;
+  --muted: #5b6067;
+  --line: #d4d6d9;
+  --wire: #868c94;
+  --stage: #e6e8ea;
+  --mark: #eceef0;
+  --chip: rgba(255, 255, 255, .88);
+  --accent: #c3271f;
+  --accent-ink: #b3221b;
+  --live: #b97a12;
   --air: #2b7fd0;
   --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -25,20 +29,21 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #121416; --ink: #e7e9ec; --muted: #98a0a9; --line: #2a2f35; --wire: #6c747d; --stage: #1a1d21;
-    --chip: rgba(18, 20, 22, .8); --accent: #f0a33a; --accent-ink: #f5b863; --air: #6cb6ff; color-scheme: dark;
+    --paper: #17181a; --ink: #eeeff0; --muted: #a5aab1; --line: #3a3d42; --wire: #7d848c; --stage: #43474d; --mark: #2b2e32;
+    --chip: rgba(23, 24, 26, .86); --accent: #ff7a6b; --accent-ink: #ff8f82; --live: #f0b95a; --air: #6cb6ff; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #121416; --ink: #e7e9ec; --muted: #98a0a9; --line: #2a2f35; --wire: #6c747d; --stage: #1a1d21;
-  --chip: rgba(18, 20, 22, .8); --accent: #f0a33a; --accent-ink: #f5b863; --air: #6cb6ff; color-scheme: dark;
+  --paper: #17181a; --ink: #eeeff0; --muted: #a5aab1; --line: #3a3d42; --wire: #7d848c; --stage: #43474d; --mark: #2b2e32;
+    --chip: rgba(23, 24, 26, .86); --accent: #ff7a6b; --accent-ink: #ff8f82; --live: #f0b95a; --air: #6cb6ff; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
-  padding-inline: 16px; padding-block: 20px 32px;
+  padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2)); padding-block: 20px 32px;
 }
-.wrap { max-width: 1180px; margin-inline: auto; display: grid; gap: 18px; }
+.wrap { max-width: 1240px; margin-inline: auto; display: grid; gap: 18px; }
 header { display: grid; gap: 4px; }
 .eyebrow { font-family: var(--f-data); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(26px, 5vw, 38px); line-height: 1.05; margin: 0; text-wrap: balance; }
@@ -47,46 +52,50 @@ h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(26px, 5vw
 @media (min-width: 900px) { .main { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
 section { display: grid; gap: 12px; min-width: 0; }
 
-.stage { position: relative; background: var(--stage); border-radius: 10px; overflow: hidden; height: clamp(360px, 62vh, 640px); max-width: 100%; }
+.stage { position: relative; background: var(--stage); overflow: hidden; height: clamp(360px, 62vh, 640px); max-width: 100%; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .status {
   position: absolute; left: 12px; top: 12px; right: 12px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;
   pointer-events: none;
 }
-.status .n { font-family: var(--f-data); font-size: 12px; color: var(--accent-ink); background: var(--chip); padding: 3px 8px; border-radius: 4px; font-variant-numeric: tabular-nums; }
-.status .t { font-family: var(--f-display); font-weight: 500; font-size: 17px; background: var(--chip); padding: 1px 8px; border-radius: 4px; }
-.hint { position: absolute; right: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.status .n { font-family: var(--f-data); font-size: 12px; color: var(--accent-ink); background: var(--chip); padding: 3px 8px; border-radius: 3px; font-variant-numeric: tabular-nums; }
+.status .t { font-family: var(--f-display); font-weight: 500; font-size: 17px; background: var(--chip); padding: 1px 8px; border-radius: 3px; }
+.hint { position: absolute; right: 12px; bottom: 10px; font-size: 12.5px; color: var(--ink); background: var(--chip); padding: 2px 8px; border-radius: 3px; pointer-events: none; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-family: var(--f-data); font-size: 13px; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 button {
   font: 500 14px/1 var(--f-body); color: var(--ink); background: transparent; border: 1px solid var(--line);
-  border-radius: 6px; padding: 9px 12px; cursor: pointer; min-height: 40px;
+  border-radius: 3px; padding: 9px 14px; cursor: pointer; min-height: 44px;
 }
 button:hover { border-color: var(--muted); }
 button:focus-visible, input:focus-visible, li[tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button.prim { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 96px; }
-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+/* the switches carry a small light: filled when on */
+button[aria-pressed] { display: inline-flex; align-items: center; gap: 8px; }
+button[aria-pressed]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); }
+button[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
 .timeline { flex: 1 1 100%; order: -1; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .toggles { display: flex; gap: 8px; margin-left: auto; }
-input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+input[type="range"] { flex: 1; min-width: 0; height: 32px; margin: 0; accent-color: var(--accent); }
 .clock { font-family: var(--f-data); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 5.5ch; text-align: right; }
 
-.circuit { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); padding-top: 14px; }
+.circuit { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); padding-block: 16px 20px; }
 @media (min-width: 700px) { .circuit { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; } }
 .circuit h2 { font-family: var(--f-display); font-weight: 600; font-size: 18px; margin: 0 0 4px; }
 .circuit p { margin: 0; color: var(--muted); font-size: 14px; max-width: 52ch; }
 .schematic { width: 100%; max-width: 360px; height: auto; display: block; }
 .schematic text { font-family: var(--f-data); font-size: 10px; fill: var(--muted); }
 .schematic .lbl { font-family: var(--f-body); font-size: 11px; fill: var(--ink); }
+.schematic .base { fill: none; stroke: var(--line); stroke-width: 1.6; }
 .schematic .w { fill: none; stroke: var(--wire); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; transition: stroke .2s; }
-.schematic .w.live { stroke: var(--accent); }
+.schematic .w.live { stroke: var(--live); }
 .schematic .part { fill: var(--paper); stroke: var(--wire); stroke-width: 1.6; }
 .schematic .led { fill: var(--paper); stroke: var(--wire); stroke-width: 1.6; transition: fill .15s, stroke .15s; }
-.schematic .on .led { fill: var(--accent); stroke: var(--accent); }
-.schematic .ray { stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+.schematic .on .led { fill: var(--live); stroke: var(--live); }
+.schematic .ray { stroke: var(--live); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
 .schematic .on .ray { opacity: 1; }
-.schematic .halo { fill: var(--accent); opacity: 0; }
+.schematic .halo { fill: var(--live); opacity: 0; }
 .schematic .dot { fill: var(--wire); }
 .schematic .fanbody { fill: var(--paper); stroke: var(--wire); stroke-width: 1.6; transition: stroke .2s; }
 .schematic .blades { fill: var(--wire); }
@@ -95,7 +104,7 @@ input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .schematic .on .blades { fill: var(--air); }
 .circuits { display: grid; gap: 0; }
 .fans { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.fan { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 6px; }
+.fan { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 4px 10px 4px 6px; }
 .fan svg { width: 16px; height: 16px; }
 .fan path { fill: var(--wire); }
 .fan.on { color: var(--ink); border-color: var(--air); }
@@ -107,7 +116,7 @@ input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
 aside h2 { font-family: var(--f-display); font-weight: 600; font-size: 18px; margin: 0 0 8px; }
 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
 li {
-  display: grid; grid-template-columns: 2.4ch minmax(0, 1fr); column-gap: 10px; padding: 7px 8px; border-radius: 6px;
+  display: grid; grid-template-columns: 2.4ch minmax(0, 1fr); column-gap: 10px; padding: 7px 8px; border-radius: 3px;
   cursor: pointer; color: var(--muted);
 }
 li .num { font-family: var(--f-data); font-size: 12px; padding-top: 2px; font-variant-numeric: tabular-nums; }
@@ -115,7 +124,7 @@ li .tit { color: var(--ink); font-weight: 500; }
 li .det { grid-column: 2; font-size: 13px; }
 li.done .tit { color: var(--muted); }
 li.done .num { color: var(--accent-ink); }
-li.current { background: var(--stage); }
+li.current { background: var(--mark); }
 li.current .num { color: var(--accent-ink); }
 li.current .tit { color: var(--ink); }
 li.final .num { color: var(--accent-ink); }
@@ -127,8 +136,23 @@ html.embed .wrap { max-width: none; gap: 0; }
 html.embed header, html.embed aside, html.embed .circuits, html.embed .note { display: none !important; }
 html.embed .main { grid-template-columns: minmax(0, 1fr) !important; gap: 0; }
 html.embed section { gap: 8px; }
-html.embed .stage { height: calc(100vh - 108px); border-radius: 0; }
-html.embed .controls { padding: 0 12px 8px; }
+html.embed .wrap, html.embed .main, html.embed section { height: 100vh; }
+html.embed section { display: flex; flex-direction: column; }
+html.embed .stage { flex: 1; min-height: 0; height: auto; }
+html.embed .controls { padding: 0 12px 10px; }
+/* Too narrow for the four buttons with their usual padding */
+@media (max-width: 380px) { .controls { gap: 8px; } button { padding-inline: 9px; } button.prim { min-width: 66px; } .toggles { gap: 6px; } }
+
+@media (max-width: 300px) { .controls { gap: 6px; } button { padding-inline: 6px; font-size: 13px; } button.prim { min-width: 58px; } button[aria-pressed] { gap: 5px; } }
+
+/* Inside visualizer/index.html (page.html?shell): that page has the title and sets the stage height */
+html.shell header { display: none; }
+html.shell body { padding-block: 0; }
+html.shell .stage { height: var(--stage-h, 60vh); }
+/* Error: without the 3D view its controls do nothing */
+html.failed .controls, html.failed .status, html.failed .hint, html.failed aside { display: none; }
+html.failed .main { grid-template-columns: minmax(0, 1fr); }
+.loading { padding: 24px; text-align: center; }
 </style>
 
 <div class="wrap">
@@ -174,7 +198,7 @@ html.embed .controls { padding: 0 12px 8px; }
         </svg>
         <div>
           <h2>LEDs wired in parallel</h2>
-          <p>Each strip segment carries its own resistor and runs straight from 24 V. Wired in parallel, all four LEDs get the same voltage, so they switch on together at the same brightness, and if one fails the others stay lit.</p>
+          <p>Each strip segment carries its own resistor and runs straight from 24&nbsp;V. Wired in parallel, all four LEDs get the same voltage, so they switch on together at the same brightness, and if one fails the others stay lit.</p>
         </div>
       </div>
       <div class="circuit">
@@ -185,7 +209,7 @@ html.embed .controls { padding: 0 12px 8px; }
           <text x="28" y="72" text-anchor="middle" style="fill: var(--ink)">+</text>
           <text x="28" y="86" text-anchor="middle" style="fill: var(--ink)">−</text>
           <text x="48" y="80" style="fill: var(--ink)">FAN</text>
-          <text x="40" y="28">Part-cooling fan output</text>
+          <text x="40" y="20">Part-cooling fan output</text>
           <text x="40" y="138">GND</text>
           <g id="sFans"></g>
           <text class="lbl" x="130" y="152" text-anchor="middle">4010 right</text>
@@ -214,14 +238,14 @@ html.embed .controls { padding: 0 12px 8px; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
+for (const mode of ['embed', 'shell']) if (new URLSearchParams(location.search).has(mode)) document.documentElement.classList.add(mode);
 const SCENE = /*SCENE*/null;
 if (SCENE && SCENE.note) document.getElementById('note').textContent = SCENE.note;
 
 (function () {
   const stage = document.getElementById('stage');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!window.THREE) { document.getElementById('loading').textContent = 'The 3D viewer could not load.'; return; }
+  if (!window.THREE) { document.documentElement.classList.add('failed'); document.getElementById('loading').textContent = 'The 3D view could not load. Check your connection and reload the page.'; return; }
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   // ---------- timing ----------
@@ -340,7 +364,7 @@ if (SCENE && SCENE.note) document.getElementById('note').textContent = SCENE.not
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     return geo;
   }
-  const ACCENT = new THREE.Color(0xe0901f);
+  const ACCENT = new THREE.Color(0xdcb465);
   const WARM = new THREE.Color(1, 0.94, 0.84);
   function material(p) {
     const col = new THREE.Color(p.color).convertSRGBToLinear();
@@ -574,8 +598,8 @@ if (SCENE && SCENE.note) document.getElementById('note').textContent = SCENE.not
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const Z_AXIS = V(0, 0, 1);
   const KEYS = [
-    { t: 0, dir: V(0.22, -0.75, 1.25), r: 150, tg: V(0, -22, BED.z) },
-    { t: T0 + 0.6, dir: V(0.3, -0.8, 1.1), r: 146, tg: V(0, -22, BED.z + 4) },
+    { t: 0, dir: V(0.22, -0.75, 1.25), r: 172, tg: V(0, -22, BED.z) },
+    { t: T0 + 0.6, dir: V(0.3, -0.8, 1.1), r: 164, tg: V(0, -22, BED.z + 4) },
     { t: T0 + 7 * STEP, dir: V(0.55, -1, 0.5), r: 118, tg: V(0, -20, -32) },
     { t: T_ASSEMBLED + 0.4, dir: V(0.6, -1, 0.2), r: R_ASSEMBLED + 6, tg: V(0, -16, -4) },
     { t: T_WIRE + 0.7, dir: V(0.3, 1, 0.65), r: 70, tg: V(0, 0, 12) },
@@ -668,6 +692,10 @@ if (SCENE && SCENE.note) document.getElementById('note').textContent = SCENE.not
       gEl.classList.toggle('on', onClass);
     });
   }
+  // faint complete wires underneath, so the diagram reads before the animation draws them
+  document.querySelectorAll('.schematic .w').forEach(w => {
+    const b = w.cloneNode(); b.removeAttribute('id'); b.removeAttribute('pathLength'); b.setAttribute('class', 'base'); w.before(b);
+  });
   const fanRots = fanSyms.map(gEl => gEl.querySelector('.rot'));
   let prevKey = '';
   function updateSchematic() {
@@ -695,9 +723,11 @@ if (SCENE && SCENE.note) document.getElementById('note').textContent = SCENE.not
   }
 
   // ---------- size and theme ----------
+  const WIDE = SCENE.impeller_axis === 'y' ? 1.25 : 1.05;   // blowers lying flat reach further out
   function distance(radius) {
     const v = camera.fov * Math.PI / 360, h = Math.atan(Math.tan(v) * camera.aspect);
-    return radius / Math.sin(Math.min(v, h));
+    // the toolhead is wider than the sphere the shots were framed for: step back on narrow stages
+    return radius * (camera.aspect < 1 ? WIDE : 1) / Math.sin(Math.min(v, h));
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;

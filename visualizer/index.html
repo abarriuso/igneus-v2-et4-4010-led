@@ -4,48 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Igneus V2 ET4 — 3D visualizer</title>
+<link rel="stylesheet" href="../site.css">
 <style>
-  :root { --bg: #111214; --panel: #1b1d21; --line: #2c2f35; --text: #e8e9eb; --muted: #9aa0a8; --accent: #f2a43a; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  body { display: flex; flex-direction: column; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 16px;
-    border-bottom: 1px solid var(--line); background: var(--panel); }
-  h1 { font-size: 17px; margin: 0; font-weight: 600; }
-  h1 span { color: var(--muted); font-weight: 400; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tabs button { background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 14px; font: inherit; cursor: pointer; }
-  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #1a1205; font-weight: 600; }
-  .desc { color: var(--muted); font-size: 13.5px; flex: 1 1 260px; }
-  nav { display: flex; gap: 16px; font-size: 14px; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
-  footer { padding: 8px 16px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); background: var(--panel); }
+  main, footer { padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2)); }
+  main { padding-block: 20px 12px; }
+  h1 { font-size: clamp(26px, 3vw, 34px); }
+  .tabs { margin-top: 6px; }
+  .desc { color: var(--muted); font-size: 15px; margin-top: 10px; min-height: 1.55em; }
+  /* the height follows the page inside, so there is a single scroll (see fit() below) */
+  iframe { display: block; width: 100%; height: 85vh; border: 0; background: var(--paper); }
+  footer { padding-block: 18px 28px; font-size: 14px; color: var(--muted); }
 </style>
 </head>
 <body>
-<header>
-  <h1>Igneus V2 for the Anet ET4 <span>· 4010 blowers and LED light</span></h1>
-  <div class="tabs" role="tablist">
+<header class="top">
+  <a class="brand" href="../">Igneus V2 for the Anet ET4</a>
+  <nav><a href="./" aria-current="page">Visualizer</a><a href="../generator/">Generator</a><a href="../#downloads">Downloads</a><a href="https://github.com/abarriuso/igneus-v2-et4-4010-led">GitHub</a></nav>
+</header>
+<main>
+  <h1>Toolhead assembly, step by step</h1>
+  <div class="tabs" role="tablist" aria-label="Version">
     <button role="tab" data-v="normal">Normal</button>
     <button role="tab" data-v="flat">Flat</button>
     <button role="tab" data-v="onepiece">One-piece</button>
     <button role="tab" data-v="onepiece_flat">One-piece flat</button>
   </div>
-  <div class="desc" id="desc"></div>
-  <nav>
-    <a href="../generator/">Generator</a>
-    <a href="../#downloads">Downloads</a>
-    <a href="https://github.com/abarriuso/igneus-v2-et4-4010-led">GitHub</a>
-  </nav>
-</header>
+  <p class="desc" id="desc"></p>
+</main>
 <iframe id="view" title="Interactive 3D assembly" allow="fullscreen"></iframe>
 <footer>
   Remix of <a href="https://www.thingiverse.com/thing:4178590">IGNEUS V2 by Locos3D</a>, including meshes of the original parts,
-  under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Drag to rotate, scroll or pinch to zoom.
+  under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
 </footer>
 <script>
   const PAGES = {
@@ -57,11 +46,29 @@
   const view = document.getElementById('view');
   function show(v) {
     if (!PAGES[v]) v = 'normal';
-    view.src = PAGES[v].src;
+    view.src = PAGES[v].src + '?shell';
     document.getElementById('desc').textContent = PAGES[v].desc;
-    document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === v));
     history.replaceState(null, '', '#' + v);
   }
+  // The 3D stage is sized from this window and the frame grows to fit its page. Opened from disk (file://) the
+  // frame cannot be read: it then keeps its own scroll.
+  let seen;
+  function stageHeight() {
+    try { view.contentDocument.documentElement.style.setProperty('--stage-h', Math.round(Math.max(300, Math.min(640, innerHeight * 0.6))) + 'px'); } catch { /* file:// */ }
+  }
+  view.addEventListener('load', () => {
+    stageHeight();
+    try {
+      const wrap = view.contentDocument.querySelector('.wrap');
+      seen?.disconnect();
+      seen = new ResizeObserver(() => { view.style.height = Math.ceil(wrap.getBoundingClientRect().bottom + 24) + 'px'; });
+      seen.observe(wrap);
+    } catch { /* file:// */ }
+  });
+  // phones resize the window when the address bar hides: only a new width changes the stage
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; stageHeight(); } });
   document.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
   show(location.hash.slice(1));
 </script>
