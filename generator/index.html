@@ -230,7 +230,7 @@ renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, came
 
 // ---------- build ----------
 const worker = new Worker('worker.js', { type: 'module' });
-let lastStl = null, lastName = '', job = 0;
+let lastStl = null, lastName = '', job = 0, changes = 0;
 // the worker file or OpenSCAD itself (from a CDN) did not load
 let broken = false;
 worker.onerror = () => {
@@ -239,9 +239,11 @@ worker.onerror = () => {
   status('OpenSCAD could not load. Check your connection and reload the page.', true);
 };
 function status(msg, err = false) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', err); }
-function dirty() { if (broken) return; $('#dl').disabled = true; status('Changed: generate again to update the part.'); }
+function dirty() { if (broken) return; changes++; $('#dl').disabled = true; status('Changed: generate again to update the part.'); }
 function build() {
-  const id = ++job, t0 = performance.now();
+  const id = ++job, t0 = performance.now(), built = changes;
+  // the form can change while OpenSCAD works: the name is that of the part being built
+  const name = `${FILE_NAMES[values.part] || values.part}${values.part === 'fan_adapter_2510_30' ? '' : '_' + values.side}_custom.stl`;
   $('#go').disabled = true; $('#dl').disabled = true;
   status((job === 1 ? 'Loading OpenSCAD and building…' : 'Building…') + (/^duct/.test(values.part) ? ' The one-piece ducts can take a minute or more.' : ''));
   const defines = Object.fromEntries(params.map((p) => [p.name, scadValue(p, values[p.name])]));
@@ -252,9 +254,9 @@ function build() {
     if (!e.data.ok) { if (!mesh) $('#wait').textContent = 'The part could not be built.'; status('Build failed: ' + e.data.error, true); console.log(e.data.log.join('\n')); return; }
     const errors = e.data.log.filter((l) => /ERROR/.test(l));
     lastStl = e.data.stl;
-    const sideTxt = values.part === 'fan_adapter_2510_30' ? '' : '_' + values.side;
-    lastName = `${FILE_NAMES[values.part] || values.part}${sideTxt}_custom.stl`;
+    lastName = name;
     show(lastStl.buffer);
+    if (changes !== built) { status('Changed: generate again to update the part.'); return; }
     $('#dl').disabled = false;
     status(errors.length ? 'Built with warnings: ' + errors[0] : `Built in ${((performance.now() - t0) / 1000).toFixed(1)} s.`, errors.length > 0);
   };
@@ -268,7 +270,16 @@ $('#dl').addEventListener('click', () => {
 });
 $('#reset').addEventListener('click', () => { defaults(); renderForm(); dirty(); });
 
-const src = await (await fetch(SOURCE)).text();
+let src;
+try {
+  const r = await fetch(SOURCE);
+  if (!r.ok) throw new Error(r.status);
+  src = await r.text();
+} catch (err) {
+  $('#fields').textContent = 'The parameters could not be loaded. Check your connection and reload the page.';
+  $('#wait').textContent = '';
+  throw err;
+}
 params = parseCustomizer(src);
 defaults();
 const q = new URLSearchParams(location.search);   // e.g. ?part=led_mount&side=left

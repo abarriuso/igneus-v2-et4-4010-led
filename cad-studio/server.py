@@ -128,7 +128,13 @@ def builder():
 
 
 def scan(folder, pattern):
-    return {p: p.stat().st_mtime for p in folder.glob(pattern)} if folder.exists() else {}
+    found = {}
+    for p in folder.glob(pattern) if folder.exists() else ():
+        try:
+            found[p] = p.stat().st_mtime
+        except OSError:   # deleted or renamed since it was listed: many editors save that way
+            pass
+    return found
 
 
 def watcher():
