@@ -11,6 +11,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -100,7 +101,9 @@ def build(name):
         log += "\n(No geometry: the model is empty or the export failed.)"
 
     with state_lock:
-        info = parts[name]
+        info = parts.get(name)
+        if info is None:   # the .scad was deleted while it was building
+            return
         info.update(status="ok" if ok else "error", log=log.strip(), ms=ms, built_at=time.time())
         if ok:
             info["version"] += 1
@@ -118,11 +121,20 @@ def builder():
         while not build_queue.empty():
             pending.add(build_queue.get())
         for n in sorted(pending):
-            build(n)
+            try:
+                build(n)
+            except Exception:   # this is the only builder: if it dies, nothing is rebuilt until a restart
+                traceback.print_exc()
 
 
 def scan(folder, pattern):
-    return {p: p.stat().st_mtime for p in folder.glob(pattern)} if folder.exists() else {}
+    found = {}
+    for p in folder.glob(pattern) if folder.exists() else ():
+        try:
+            found[p] = p.stat().st_mtime
+        except OSError:   # deleted or renamed since it was listed: many editors save that way
+            pass
+    return found
 
 
 def watcher():
