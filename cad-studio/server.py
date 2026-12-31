@@ -6,7 +6,6 @@ import json
 import os
 import queue
 import re
-import shutil
 import subprocess
 import sys
 import threading
@@ -17,29 +16,17 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
+from openscad import find_openscad  # noqa: E402
+
 PARTS = ROOT / "parts"
 LIB = PARTS / "lib"
 REFS = ROOT / "refs"
 BUILD = ROOT / "build"
 VIEWER = ROOT / "viewer"
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
+DEFAULT_PORT = 8765
+OPENSCAD = None     # path of the program, found by main()
 
-
-def find_openscad():
-    for name in ("openscad.com", "openscad"):
-        found = shutil.which(name)
-        if found:
-            return found
-    for base in (os.environ.get("ProgramFiles", r"C:\Program Files"),
-                 os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")):
-        for exe in ("openscad.com", "openscad.exe"):
-            p = Path(base) / "OpenSCAD" / exe
-            if p.exists():
-                return str(p)
-    sys.exit("OpenSCAD not found")
-
-
-OPENSCAD = find_openscad()
 
 state_lock = threading.Lock()
 parts = {}        # name -> {status, version, log, ms, built_at}
@@ -91,12 +78,18 @@ def build(name):
                     " and run tools/place_originals.py.)")
     except subprocess.TimeoutExpired:
         log, ok = "Timeout: the build took longer than 10 minutes.", False
+    except OSError as e:   # reported like any other failure: the part must not stay "building" for good
+        log, ok = f"OpenSCAD could not be run: {e}", False
     ms = int((time.time() - t0) * 1000)
 
-    if ok:
-        os.replace(tmp, BUILD / f"{name}.stl")
-    elif tmp.exists():
-        tmp.unlink()
+    try:
+        if ok:
+            os.replace(tmp, BUILD / f"{name}.stl")
+        else:
+            tmp.unlink(missing_ok=True)
+    except OSError as e:   # on Windows, a slicer holding the file open
+        ok = False
+        log += f"\nERROR: could not write {name}.stl: {e}"
     if not ok and "ERROR" not in log and "WARNING" not in log:
         log += "\n(No geometry: the model is empty or the export failed.)"
 
@@ -138,14 +131,13 @@ def scan(folder, pattern):
 
 
 def watcher():
-    seen_parts, seen_lib, seen_refs = {}, {}, {}
+    seen_parts, seen_lib, seen_refs = {}, {}, {}   # empty: the first pass builds every part
     while True:
         cur_parts = scan(PARTS, "*.scad")
         cur_lib = scan(LIB, "**/*.scad")
         cur_refs = scan(REFS, "*.stl")
 
-        removed = set(seen_parts) - set(cur_parts)
-        for p in removed:
+        for p in set(seen_parts) - set(cur_parts):
             with state_lock:
                 parts.pop(p.stem, None)
             broadcast({"type": "removed", "part": p.stem})
@@ -154,7 +146,7 @@ def watcher():
         for p, mtime in cur_parts.items():
             if lib_changed or seen_parts.get(p) != mtime:
                 build_queue.put(p.stem)
-        if cur_refs != seen_refs and seen_refs is not None:
+        if cur_refs != seen_refs:
             broadcast({"type": "refs", "refs": sorted(p.name for p in cur_refs)})
 
         seen_parts, seen_lib, seen_refs = cur_parts, cur_lib, cur_refs
@@ -198,6 +190,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_HEAD(self):   # the inherited one would answer for the files of the current folder
+        self.send_error(405)
+
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
         if path in ("/", "/index.html"):
@@ -237,7 +232,7 @@ class Handler(SimpleHTTPRequestHandler):
                 except queue.Empty:
                     self.wfile.write(b": ping\n\n")
                 self.wfile.flush()
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+        except OSError:   # the browser closed the page
             pass
         finally:
             with state_lock:
@@ -246,12 +241,15 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
+    global OPENSCAD
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PORT
+    OPENSCAD = find_openscad()
     for d in (PARTS, LIB, REFS, BUILD):
         d.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=builder, daemon=True).start()
     threading.Thread(target=watcher, daemon=True).start()
-    server = Server(("127.0.0.1", PORT), Handler)
-    print(f"CAD Studio at http://localhost:{PORT}  (OpenSCAD: {OPENSCAD})", flush=True)
+    server = Server(("127.0.0.1", port), Handler)
+    print(f"CAD Studio at http://localhost:{port}  (OpenSCAD: {OPENSCAD})", flush=True)
     server.serve_forever()
 
 
