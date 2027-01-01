@@ -31,6 +31,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]          # cad-studio/
 sys.path.insert(0, str(ROOT / "tools"))
+from openscad import find_openscad  # noqa: E402
 from stlinfo import read_stl  # noqa: E402
 
 PARTS, BUILD, EXPORT = ROOT / "parts", ROOT / "build", ROOT / "export"
@@ -73,19 +74,6 @@ def run(cmd, **kw):
 
 
 # ---------- 1. OpenSCAD builds ----------
-def find_openscad():
-    """Same search as server.py (which can't be imported here: it reads its port from the command line)."""
-    for name in ("openscad.com", "openscad"):
-        if shutil.which(name):
-            return shutil.which(name)
-    for base in (os.environ.get("ProgramFiles", r"C:\Program Files"),
-                 os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")):
-        for exe in ("openscad.com", "openscad.exe"):
-            if (Path(base) / "OpenSCAD" / exe).exists():
-                return str(Path(base) / "OpenSCAD" / exe)
-    sys.exit("OpenSCAD not found: install it or put it on the PATH.")
-
-
 def build(openscad, src):
     tmp, dst = BUILD / f"{src.stem}.tmp.stl", BUILD / f"{src.stem}.stl"
     proc = subprocess.run([openscad, "-o", str(tmp), "--export-format", "binstl", str(src)],
